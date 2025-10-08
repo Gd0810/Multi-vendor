@@ -1,0 +1,1083 @@
+{% extends 'base1.html' %}
+{% block content %}
+{% include "tost.html" %}
+ <style>
+        
+
+       
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            gap: 24px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .dashboard-title {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .period-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .period-btn {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .period-btn:hover, .period-btn.active {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .chart-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .chart-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-left: auto;
+        }
+
+        .icon-sales { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .icon-profit { background: linear-gradient(135deg, #48cc6c, #2dd4bf); }
+        .icon-stock { background: linear-gradient(135deg, #f59e0b, #f97316); }
+        .icon-feedback { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        .chart-wrapper.tall {
+            height: 400px;
+        }
+
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-container {
+                padding: 20px;
+            }
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-100">
+    <div class="flex">
+        <!-- Sidebar -->
+       <nav class="w-64 bg-white shadow-xl min-h-screen">
+    <div class="p-6">
+      {% if user.is_authenticated %}
+    <div class="user-info mb-6 flex flex-col items-center">
+        {% if user.photo and user.photo.url %}
+            <img src="{{ user.photo.url }}" alt="User Photo" class="w-40 h-40 rounded-full object-cover border-2 border-gray-300 shadow-md p-1 bg-white">
+        {% else %}
+            <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold text-lg border-2 border-gray-300 shadow-md p-1">
+                {{ user.username|slice:":1" }}
+            </div>
+        {% endif %}
+        <span class="text-gray-800 font-medium text-lg mt-2">{{ user.username }}</span>
+    </div>
+{% endif %}
+        <ul class="space-y-3">
+            <li>
+                <a class="flex items-center px-4 py-3 rounded-lg transition-all duration-300
+                    {% if not request.GET.section or request.GET.section == 'products' %}
+                        bg-blue-500 text-white shadow-lg
+                    {% else %}
+                        text-gray-600 hover:bg-blue-50 hover:text-blue-600
+                    {% endif %}" 
+                   href="{% url 'store:vendor_dashboard' %}?section=products">
+                    📦 Listing Products
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center px-4 py-3 rounded-lg transition-all duration-300
+                    {% if request.GET.section == 'visualizations' %}
+                        bg-purple-500 text-white shadow-lg
+                    {% else %}
+                        text-gray-600 hover:bg-purple-50 hover:text-purple-600
+                    {% endif %}" 
+                   href="{% url 'store:vendor_dashboard' %}?section=visualizations">
+                    📊 Data Visualization
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center px-4 py-3 rounded-lg transition-all duration-300
+                    {% if request.GET.section == 'comments' %}
+                        bg-green-500 text-white shadow-lg
+                    {% else %}
+                        text-gray-600 hover:bg-green-50 hover:text-green-600
+                    {% endif %}" 
+                   href="{% url 'store:vendor_dashboard' %}?section=comments">
+                    💬 User Comments
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6 p-6 bg-white rounded-xl shadow-lg">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">{{ vendor.company_name }}</h2>
+                    <p class="text-gray-600">Dashboard Overview</p>
+                </div>
+                <a href="{% url 'store:add_product' %}" 
+                   class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
+                    ➕ Add Product
+                </a>
+            </div>
+
+            <!-- Messages -->
+            {% comment %} {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-4 p-4 rounded-lg border-l-4 shadow-md
+                        {% if message.tags == 'success' %}bg-green-50 border-green-400 text-green-800
+                        {% elif message.tags == 'error' %}bg-red-50 border-red-400 text-red-800
+                        {% elif message.tags == 'warning' %}bg-yellow-50 border-yellow-400 text-yellow-800
+                        {% else %}bg-blue-50 border-blue-400 text-blue-800{% endif %}">
+                        <div class="flex justify-between">
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">✕</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %} {% endcomment %}
+
+            <!-- Content Sections -->
+            {% if request.GET.section == 'visualizations' %}
+                <!-- Data Visualization Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                  <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">📊 Data Visualizations</h3>
+                    <div class="flex items-center space-x-3">
+                        <label class="text-sm font-medium text-gray-700">Period:</label>
+                        <select id="periodSelect" class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" onchange="updatePeriod(this.value)">
+                            <option value="daily" {% if period == 'daily' %}selected{% endif %}>Daily</option>
+                            <option value="monthly" {% if period == 'monthly' %}selected{% endif %}>Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Enhanced Metric Cards with Professional Styling -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                  <!-- Total Revenue Card -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 mb-2">Total Revenue</p>
+                                <p class="text-2xl font-bold text-gray-900">₹{{ total_revenue|floatformat:0 }}</p>
+                                
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <span class="text-blue-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Profit Card -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-green-600"></div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 mb-2">Total Profit</p>
+                                <p class="text-2xl font-bold text-gray-900">₹{{ total_profit|floatformat:0 }}</p>
+                               
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <span class="text-green-600 text-xl">📈</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Orders Card -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-purple-600"></div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 mb-2">Total Orders</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ total_orders }}</p>
+                                
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <span class="text-purple-600 text-xl">📦</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Average Rating Card -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-orange-600"></div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 mb-2">Avg Rating</p>
+                                <p class="text-2xl font-bold text-gray-900">
+                                    {{ average_rating|floatformat:1 }}<span class="text-lg text-gray-500">/5</span>
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <span class="text-orange-600 text-xl">⭐</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                    
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Price Comparison Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">💰 Buying vs Actual Price</h4>
+                <p class="text-sm text-gray-500">Compare purchasing costs with selling prices</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <span class="text-blue-600 text-xl">📊</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="priceComparisonChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Profit Loss Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-emerald-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">📈 Profit Analysis</h4>
+                <p class="text-sm text-gray-500">Track profitability across categories</p>
+            </div>
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <span class="text-green-600 text-xl">💹</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="profitLossChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Sales Over Time Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-pink-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">📅 Sales Trend</h4>
+                <p class="text-sm text-gray-500">Monitor sales performance over time</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <span class="text-purple-600 text-xl">📈</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="salesOverTimeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Sold Price Over Time Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-red-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">💵 Revenue Trend</h4>
+                <p class="text-sm text-gray-500">Track revenue performance over time</p>
+            </div>
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <span class="text-orange-600 text-xl">💰</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="soldPriceOverTimeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Top Selling Products Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">🏆 Top Performing Products</h4>
+                <p class="text-sm text-gray-500">Best sellers by quantity sold</p>
+            </div>
+            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                <span class="text-indigo-600 text-xl">🎯</span>
+            </div>
+        </div>
+        <div class="relative h-80">
+            <canvas id="topProductsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Stock Levels Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 to-cyan-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">📊 Stock Levels Overview</h4>
+                <p class="text-sm text-gray-500">Current inventory by product type</p>
+            </div>
+            <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center">
+                <span class="text-teal-600 text-xl">📦</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="stockLevelsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Feedback Sentiment Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 to-rose-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">💬 Customer Sentiment</h4>
+                <p class="text-sm text-gray-500">Feedback analysis breakdown</p>
+            </div>
+            <div class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center">
+                <span class="text-pink-600 text-xl">😊</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="feedbackSentimentChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Category Revenue Chart -->
+    <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-yellow-600"></div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-1">📊 Revenue by Category</h4>
+                <p class="text-sm text-gray-500">Revenue distribution across categories</p>
+            </div>
+            <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+                <span class="text-amber-600 text-xl">🎯</span>
+            </div>
+        </div>
+        <div class="relative h-72">
+            <canvas id="categoryRevenueChart"></canvas>
+        </div>
+    </div>
+</div>
+
+
+            {% elif request.GET.section == 'comments' %}
+                <!-- User Comments Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">💬 User Comments</h3>
+                    {% if comments %}
+                        <div class="space-y-4">
+                            {% for comment in comments %}
+                                <div class="bg-gray-50 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                                {{ comment.user.username|slice:":1"|upper }}
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-gray-800">{{ comment.user.username }}</p>
+                                                <p class="text-xs text-gray-500">{{ comment.created_at|date:"M d, Y" }}</p>
+                                            </div>
+                                        </div>
+                                        {% comment %} <div class="flex items-center">
+                                            <span class="text-yellow-400">{'⭐'|multiply:comment.rating}</span>
+                                            <span class="text-gray-400">{'⭐'|multiply:5|slice:comment.rating:}</span>
+                                        </div> {% endcomment %}
+                                    </div>
+                                    <span class="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full mb-2">{{ comment.product.name }}</span>
+                                    <p class="text-gray-700">{{ comment.comment|safe }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <p class="text-gray-500 text-lg">💭 No comments available for your products.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <!-- Listing Products Section -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-2xl font-bold text-gray-800">📦 Your Products</h3>
+                            <div class="bg-green-100 px-4 py-2 rounded-lg">
+                                <p class="text-green-800 font-semibold">💰 Total Profit: ₹ {{ total_profit|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actual Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Buying Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Profit</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                {% for product in products %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium text-gray-900">{{ product.name|truncatechars:35 }}</td>
+                                    <td class="px-6 py-4 text-green-600 font-semibold">₹ {{ product.actual_price }}</td>
+                                    <td class="px-6 py-4 text-red-600 font-semibold">₹ {{ product.buying_price }}</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full
+                                            {% if product.stock_count > 10 %}bg-green-100 text-green-800
+                                            {% elif product.stock_count > 5 %}bg-yellow-100 text-yellow-800
+                                            {% else %}bg-red-100 text-red-800{% endif %}">
+                                            {{ product.stock_count }} units
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold {% if product.order_profit and product.order_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                                        ₹ {{ product.order_profit|default:0|floatformat:2 }}
+                                    </td>
+
+                                    <td class="px-3 py-4 space-x-2">
+                                        <a href="{% url 'store:update_product' product.id %}" 
+                                           class="px-1 py-1 bg-yellow-100 text-yellow-700 rounded-md hover:bg-yellow-200 transition-colors">✏️ Edit</a>
+                                        <a href="{% url 'store:delete_product' product.id %}" 
+                                           class="px-1 py-1 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors">🗑️ Delete</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function updatePeriod(period) {
+        window.location.href = `{% url 'store:vendor_dashboard' %}?section=visualizations&period=₹{period}`;
+    }
+
+    {% if request.GET.section == 'visualizations' %}
+        // Enhanced global chart configuration with professional styling
+        const globalOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        font: {
+                            size: 12,
+                            family: 'Inter, sans-serif'
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    displayColors: true,
+                    titleFont: { size: 14, weight: '600' },
+                    bodyFont: { size: 13 }
+                },
+                title: { 
+                    display: false // Removed since we have titles in HTML
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        };
+
+        // Enhanced chart options for bar charts
+        const barChartOptions = {
+            ...globalOptions,
+            scales: { 
+                y: { 
+                    beginAtZero: true, 
+                    grid: { 
+                        color: 'rgba(0,0,0,0.05)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        },
+                        font: { size: 12 }
+                    }
+                }, 
+                x: { 
+                    grid: { display: false },
+                    ticks: { font: { size: 12 } }
+                } 
+            }
+        };
+
+        // Price Comparison Chart with enhanced styling
+        new Chart(document.getElementById('priceComparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ price_comparison_data|safe }}.map(item => item.name),
+                datasets: [{
+                    label: 'Total Buying Price',
+                    data: {{ price_comparison_data|safe }}.map(item => item.buying_price),
+                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                    borderColor: 'rgba(239, 68, 68, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }, {
+                    label: 'Total Actual Price',
+                    data: {{ price_comparison_data|safe }}.map(item => item.actual_price),
+                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: barChartOptions
+        });
+
+        // Profit Loss Chart with enhanced styling
+        new Chart(document.getElementById('profitLossChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ profit_loss_data|safe }}.map(item => item.name),
+                datasets: [{
+                    label: 'Total Profit',
+                    data: {{ profit_loss_data|safe }}.map(item => item.profit),
+                    backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                    borderColor: 'rgba(34, 197, 94, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: barChartOptions
+        });
+
+        // Enhanced line chart options
+        const lineOptions = {
+            ...globalOptions,
+            elements: { 
+                point: { 
+                    radius: 6, 
+                    hoverRadius: 8,
+                    borderWidth: 3
+                } 
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)',
+                        drawBorder: false
+                    },
+                    ticks: { font: { size: 12 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { size: 12 } }
+                }
+            }
+        };
+
+        // Sales Over Time Chart with enhanced styling
+        new Chart(document.getElementById('salesOverTimeChart'), {
+            type: 'line',
+            data: {
+                labels: {{ sales_over_time_data|safe }}.map(item => item.date),
+                datasets: [{
+                    label: 'Sales Quantity',
+                    data: {{ sales_over_time_data|safe }}.map(item => item.sales),
+                    borderColor: 'rgba(147, 51, 234, 1)',
+                    backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgba(147, 51, 234, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: { 
+                ...lineOptions, 
+                scales: { 
+                    ...lineOptions.scales, 
+                    x: { 
+                        ...lineOptions.scales.x,
+                        title: { 
+                            display: true, 
+                            text: '{{ period|title }}',
+                            font: { size: 12, weight: '600' }
+                        } 
+                    } 
+                } 
+            }
+        });
+
+        // Sold Price Over Time Chart with enhanced styling
+        new Chart(document.getElementById('soldPriceOverTimeChart'), {
+            type: 'line',
+            data: {
+                labels: {{ sold_price_over_time_data|safe }}.map(item => item.date),
+                datasets: [{
+                    label: 'Sold Price',
+                    data: {{ sold_price_over_time_data|safe }}.map(item => item.sold_price),
+                    borderColor: 'rgba(249, 115, 22, 1)',
+                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgba(249, 115, 22, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: { 
+                ...lineOptions, 
+                scales: { 
+                    ...lineOptions.scales,
+                    y: {
+                        ...lineOptions.scales.y,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            },
+                            font: { size: 12 }
+                        }
+                    },
+                    x: { 
+                        ...lineOptions.scales.x,
+                        title: { 
+                            display: true, 
+                            text: '{{ period|title }}',
+                            font: { size: 12, weight: '600' }
+                        } 
+                    } 
+                } 
+            }
+        });
+    {% endif %}
+
+    // Top Products Chart with enhanced styling
+    const topProductsData = JSON.parse('{{ top_products_data|escapejs }}');
+
+    new Chart(document.getElementById('topProductsChart'), {
+        type: 'bar',
+        data: {
+            labels: topProductsData.map(item => item.name.length > 20 ? item.name.substring(0, 20) + "…" : item.name),
+            datasets: [{
+                label: 'Sales Quantity',
+                data: topProductsData.map(item => item.sales),
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                    'rgba(236, 72, 153, 0.8)',
+                    'rgba(249, 115, 22, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(16, 185, 129, 1)',
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(139, 92, 246, 1)',
+                    'rgba(236, 72, 153, 1)',
+                    'rgba(249, 115, 22, 1)'
+                ],
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            indexAxis: 'y',  // Horizontal bars
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            // Show full product name + sales in tooltip
+                            const product = topProductsData[context.dataIndex];
+                            return product.name + ": " + product.sales;
+                        }
+                    }
+                },
+                legend: { display: false }
+            },
+            scales: {
+                x: { 
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)',
+                        drawBorder: false
+                    },
+                    ticks: { font: { size: 12 } }
+                },
+                y: { 
+                    grid: { display: false },
+                    ticks: { font: { size: 12 } }
+                }
+            }
+        }
+    });
+
+    // Stock Levels Chart with enhanced styling
+    const stockLevelsData = JSON.parse('{{ stock_levels_data|escapejs }}');
+    new Chart(document.getElementById('stockLevelsChart'), {
+        type: 'radar',
+        data: {
+            labels: stockLevelsData.map(item => item.name),
+            datasets: [{
+                label: 'Stock Count',
+                data: stockLevelsData.map(item => item.stock),
+                backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                borderColor: 'rgba(34, 197, 94, 1)',
+                pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 6,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 8
+                }
+            },
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    },
+                    pointLabels: {
+                        font: { size: 12 }
+                    },
+                    angleLines: { 
+                        display: true,
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Feedback Sentiment Chart with enhanced styling (changed to doughnut)
+    new Chart(document.getElementById('feedbackSentimentChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ feedback_sentiment_data|safe }}.map(item => item.label),
+            datasets: [{
+                data: {{ feedback_sentiment_data|safe }}.map(item => item.value),
+                backgroundColor: [
+                    'rgba(34, 197, 94, 0.8)',  // Positive
+                    'rgba(234, 179, 8, 0.8)',  // Neutral
+                    'rgba(239, 68, 68, 0.8)'   // Negative
+                ],
+                borderColor: [
+                    'rgba(34, 197, 94, 1)',
+                    'rgba(234, 179, 8, 1)',
+                    'rgba(239, 68, 68, 1)'
+                ],
+                borderWidth: 3,
+                hoverBorderWidth: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = Math.round((value / total) * 100);
+                            return label + ': ' + value + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+   const categoryRevenueCtx = document.getElementById('categoryRevenueChart').getContext('2d');
+const categoryRevenueData = typeof {{ category_revenue_data|safe }} === 'string' 
+    ? JSON.parse({{ category_revenue_data|safe }}) 
+    : {{ category_revenue_data|safe }};
+
+console.log("Parsed Category Revenue:", categoryRevenueData);
+
+new Chart(categoryRevenueCtx, {
+    type: 'polarArea',
+    data: {
+        labels: categoryRevenueData.map(item => item.category),
+        datasets: [{
+            label: 'Revenue',
+            data: categoryRevenueData.map(item => item.revenue || 0),
+            // ...existing code...
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(153, 102, 255, 0.6)',
+                    'rgba(255, 159, 64, 0.6)',
+                    'rgba(199, 199, 199, 0.6)',
+                    'rgba(83, 102, 255, 0.6)',
+                    'rgba(255, 102, 255, 0.6)',
+                    'rgba(102, 255, 102, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)',
+                    'rgba(199, 199, 199, 1)',
+                    'rgba(83, 102, 255, 1)',
+                    'rgba(255, 102, 255, 1)',
+                    'rgba(102, 255, 102, 1)'
+                ],
+// ...existing code...
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                position: 'bottom',
+                labels: {
+                    padding: 15,
+                    usePointStyle: true,
+                    font: { size: 12 }
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                titleColor: 'white',
+                bodyColor: 'white',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                cornerRadius: 8,
+                callbacks: {
+                    label: function(context) {
+                        console.log("Tooltip Data:", context);
+                        return context.label + ': ₹' + context.parsed.r.toLocaleString();
+                    }
+                }
+            }
+        },
+        scales: {
+            r: {
+                grid: {
+                    color: 'rgba(0,0,0,0.1)'
+                }
+            }
+        }
+    }
+});
+
+</script>
+{% endblock %}

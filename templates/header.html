@@ -1,0 +1,363 @@
+
+    {% load static %}
+    <!-- Header Start -->
+    <header class="pb-md-4 pb-0">
+        <div class="top-nav top-header sticky-header">
+            <div class="container-fluid-lg">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="navbar-top">
+                            <button class="navbar-toggler d-xl-none d-inline navbar-menu-button" type="button"
+                                data-bs-toggle="offcanvas" data-bs-target="#primaryMenu">
+                                <span class="navbar-toggler-icon">
+                                    <i class="fa-solid fa-bars"></i>
+                                </span>
+                            </button>
+                            <a href="{% url "store:index" %}" class="web-logo nav-logo">
+                                <img src="{% static "/assets/images/mmes p_logo.png" %}" class="img-fluid blur-up lazyload" alt="">
+                            </a>
+
+           <div class="middle-box">
+  <form method="get" action="{% url 'store:search' %}">
+    <div class="relative w-[500px] max-w-4xl mx-auto">
+      <div class="flex items-center rounded-xl border border-gray-300 shadow-md overflow-hidden">
+        <input
+          type="search"
+          id="search-input"
+          name="search"
+          placeholder="I'm searching for..."
+          autocomplete="off"
+          required
+          class="w-full px-6 py-3 text-base focus:outline-none"
+        />
+        <button class="px-5 text-gray-500 hover:text-black" type="submit">
+          <i data-feather="search" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <!-- Suggestion dropdown -->
+      <ul
+        id="suggestions-list"
+        class="absolute z-50 w-full bg-white border border-gray-200 rounded-xl shadow-lg mt-2 hidden max-h-72 overflow-y-auto"
+      ></ul>
+    </div>
+  </form>
+</div>
+
+                            <div class="rightside-box">
+                                <div class="search-full">
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i data-feather="search" class="font-light"></i>
+                                        </span>
+                                        <input type="text" class="form-control search-type" placeholder="Search here..">
+                                        <span class="input-group-text close-search">
+                                            <i data-feather="x" class="font-light"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <ul class="right-side-menu">
+                                    <li class="right-side">
+                                        <div class="delivery-login-box">
+                                            <div class="delivery-icon">
+                                                <div class="search-box">
+                                                    <i data-feather="search"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="right-side">
+                                        <a href="{% url 'store:wishlist' %}" class="btn p-0 position-relative header-wishlist">
+                                            <i data-feather="heart"></i>
+                                            {% if user.is_authenticated %}
+                                                <span class="position-absolute top-0 start-100 translate-middle badge">
+                                                    {{ user.wishlist.count }}
+                                                </span>
+                                            {% else %}
+                                                <span class="position-absolute top-0 start-100 translate-middle badge">0</span>
+                                            {% endif %}
+                                        </a>
+                                    </li>
+                                       
+                                    <li class="right-side">
+                                        <a href="{% url 'store:cart' %}" class="btn p-0 position-relative header-wishlist">
+                                            <div class="onhover-dropdown header-badge">
+                                                <i data-feather="shopping-cart"></i>
+                                                {% if user.is_authenticated %}
+                                                    <span class="position-absolute top-0 start-100 translate-middle badge">
+                                                        {{ user.cart_set.count }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="position-absolute top-0 start-100 translate-middle badge">0</span>
+                                                {% endif %}
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <li class="right-side onhover-dropdown">
+                                        <div class="delivery-login-box">
+                                            <div class="delivery-icon">
+                                                <i data-feather="user"></i>
+                                            </div>
+                                            <div class="delivery-detail">
+                                                <h6>Hello,</h6>
+                                                <h5>My Account</h5>
+                                            </div>
+                                        </div>
+
+                                       <div class="onhover-div onhover-div-login">
+                                        <ul class="user-box-name">
+                                            {% if user.is_authenticated %}
+                                                <li class="product-box-contain">
+                                                    <i></i>
+                                                    <a href="{% url 'accounts:logout' %}">Logout</a>
+                                                </li>
+                                            {% else %}
+                                                <li class="product-box-contain">
+                                                    <i></i>
+                                                    <a href="{% url 'accounts:login' %}">Log In</a>
+                                                </li>
+                                                <li class="product-box-contain">
+                                                    <a href="{% url 'accounts:register' %}">Register</a>
+                                                </li>
+                                            {% endif %}
+
+                                            <li class="product-box-contain">
+                                                <a href="{% url 'store:profile' %}">Profile</a>
+                                            </li>
+                                            {% if user.vendor_profile.is_approved %}
+                                                <li class="product-box-contain">
+                                                    <a href="{% url 'store:vendor_dashboard' %}">Vendor Profile</a>
+                                                </li>
+                                            {% endif %}
+                                            {% if user.is_superuser %}
+                                                <li class="product-box-contain">
+                                                    <a href="{% url 'admin:index' %}">Admin</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid-lg">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-nav">
+                        <div class="header-nav-left">
+                            <button class="dropdown-category">
+                                <i data-feather="align-left"></i>
+                                <span>All Categories</span>
+                            </button>
+
+                            <div class="category-dropdown">
+                                <div class="category-title">
+                                    <h5>Categories</h5>
+                                    <button type="button" class="btn p-0 close-button text-content">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <ul class="category-list">
+                                    {% if categories %}
+                                        {% for category in categories %}
+                                            <li class="onhover-category-list">
+                                                <a href="{% url 'store:category_types' category.id %}" class="category-name">
+                                                    {% if category.image %}
+                                                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                                                    {% else %}
+                                                        <p>No image available</p>
+                                                    {% endif %}
+                                                    <h6>{{ category.name }}</h6>
+                                                    <i class="fa-solid fa-angle-right"></i>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p>No categories found.</p>
+                                    {% endif %}
+                                </ul>
+                                
+                                
+                            </div>
+                        </div>
+
+                        <div class="header-nav-middle">
+                            <div class="main-nav navbar navbar-expand-xl navbar-light navbar-sticky">
+                                <div class="offcanvas offcanvas-collapse order-xl-2" id="primaryMenu">
+                                    <div class="offcanvas-header navbar-shadow">
+                                        <h5>Menu</h5>
+                                        <button class="btn-close lead" type="button"
+                                            data-bs-dismiss="offcanvas"></button>
+                                    </div>
+                                    <div class="offcanvas-body">
+                                        <ul class="navbar-nav">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'store:index' %}">Home</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'store:cart' %}">Cart</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'store:wishlist' %}">Wishlist</a>
+                                            </li>
+                                            {% if user.is_authenticated %}
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'accounts:logout' %}">Logout</a>
+                                            </li>
+                                            {% else %}
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'accounts:login' %}">Login</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'accounts:register' %}">Register</a>
+                                            </li>
+                                            {% endif %}
+                                            
+                                        </ul>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <span>
+                            {% if user.is_authenticated and not user.vendor_profile.is_approved %}
+                                <a href="{% url 'accounts:become_vendor' %}" 
+                                class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    Become a Vendor
+                                </a>
+                            {% endif %}
+                        </span>
+                        {% if messages %}
+                            <div id="toast-container" class="fixed top-5 right-5 space-y-2 z-50">
+                                {% for message in messages %}
+                                <div class="max-w-xs w-full rounded-xl shadow-lg px-4 py-3 flex items-center justify-between
+                                    {% if message.tags == 'success' %}
+                                        bg-green-500 text-white
+                                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                                        bg-red-500 text-white
+                                    {% else %}
+                                        bg-blue-500 text-white
+                                    {% endif %}
+                                " role="alert">
+                                    <div class="flex items-center space-x-2">
+                                        {% if message.tags == 'success' %}
+                                            <span>✅</span>
+                                        {% elif message.tags == 'error' or message.tags == 'danger' %}
+                                            <span>❌</span>
+                                        {% else %}
+                                            <span>ℹ️</span>
+                                        {% endif %}
+                                        <span class="text-sm font-medium">{{ message }}</span>
+                                    </div>
+                                    <button onclick="this.parentElement.remove();" class="ml-4 text-white hover:text-gray-200">&times;</button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+        
+    </header>
+    <!-- Header End -->
+
+    <!-- mobile fix menu start -->
+    <div class="mobile-menu d-md-none d-block mobile-cart">
+        <form method="get" action="{% url 'store:search' %}">
+            <div class="search-box">
+                <div class="input-group">
+                    <input type="search" class="form-control" name="search" placeholder="I'm searching for..." required>
+                    <button class="btn" type="submit" id="button-addon2">
+                        <i data-feather="search"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <!-- mobile fix menu end -->
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://unpkg.com/feather-icons"></script>
+<script>feather.replace();</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const toasts = document.querySelectorAll('#toast-container > div');
+    toasts.forEach(toast => {
+      setTimeout(() => {
+        toast.remove();
+      }, 4000); // auto-remove after 4 seconds
+    });
+  });
+
+ $(document).ready(function () {
+    $('#search-input').on('input', function () {
+        const query = $(this).val();
+        const suggestionsList = $('#suggestions-list');
+        if (query.length > 1) {
+            $.ajax({
+                url: "{% url 'store:search_suggestions' %}",
+                data: { term: query },
+                success: function (data) {
+                    suggestionsList.empty();
+                    if (data.length > 0) {
+                        data.forEach(function (item) {
+                            let icon = '';
+                            if (item.type === 'product') {
+                                icon = `<svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>`;
+                            }
+                            if (item.type === 'type') {
+                                icon = `<svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>`;
+                            }
+                            if (item.type === 'category') {
+                                icon = `<svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>`;
+                            }
+                            suggestionsList.append(`
+                                <li class="list-group-item suggestion-item flex justify-between items-center px-4 py-2 text-gray-700 hover:bg-gray-100 cursor-pointer" data-url="${item.url}">
+                                    <span class="flex items-center">${icon}${item.label}</span>
+                                    <small class="text-gray-500">${item.type}</small>
+                                </li>
+                            `);
+                        });
+                        suggestionsList.show();
+                    } else {
+                        suggestionsList.hide();
+                    }
+                }
+            });
+        } else {
+            suggestionsList.hide();
+        }
+    });
+
+    // Redirect on click
+    $(document).on('click', '.suggestion-item', function () {
+        const url = $(this).data('url');
+        if (url) {
+            window.location.href = url;
+        }
+    });
+
+    // Hide dropdown on click outside
+    $(document).click(function (e) {
+        if (!$(e.target).closest('.search-box').length) {
+            $('#suggestions-list').hide();
+        }
+    });
+});
+
+
+</script>

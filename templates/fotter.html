@@ -1,0 +1,88 @@
+{% load static %}
+
+<!-- Footer Section Start -->
+<footer class="bg-white text-black py-6 mt-5">
+    <div class="container mx-auto px-4 ">
+        <!-- Service Section -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-10">
+            <div class="flex items-center space-x-3">
+                <img src="{% static '/assets/svg/product.svg' %}" class="h-10" alt="New Products">
+                <h5 class="text-base font-medium">New Products</h5>
+            </div>
+            <div class="flex items-center space-x-3">
+                <img src="{% static '/assets/svg/delivery.svg' %}" class="h-10" alt="Fast Delivery">
+                <h5 class="text-base font-medium">Fast Delivery</h5>
+            </div>
+            <div class="flex items-center space-x-3">
+                <img src="{% static '/assets/svg/discount.svg' %}" class="h-10" alt="Discounts">
+                <h5 class="text-base font-medium">Mega Discounts</h5>
+            </div>
+            <div class="flex items-center space-x-3">
+                <img src="{% static '/assets/svg/market.svg' %}" class="h-10" alt="Best Price">
+                <h5 class="text-base font-medium">Best Price</h5>
+            </div>
+        </div>
+
+        <!-- Main Footer -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <!-- Logo and Description -->
+            <div>
+                <a href="{% url 'store:index' %}">
+                    <img src="{% static '/assets/images/mmes p_logo.png' %}" class="h-12 w-auto" alt="Electro Mart Logo">
+                </a>
+                <p class="mt-2">Your go-to spot for electronics, from smartphones to laptops.</p>
+                <ul class="mt-2 space-y-1">
+                    <li class="flex items-center space-x-2">
+                        <i class="fa-solid fa-house"></i>
+                        <a href="https://maps.app.goo.gl/jZefK6vNS5TUXpS39" class="">Vellore, Tamil Nadu 632001</a>
+                    </li>
+                    <li class="flex items-center space-x-2">
+                        <i class="fa-solid fa-envelope"></i>
+                        <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&to=Deepikaru18@gmail.com" class="">Deepikaru18@gmail.com</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Useful Links -->
+            <div>
+            <h4 class="text-lg font-medium mb-2">Useful Links</h4>
+            <ul class="flex flex-col space-y-2 text-gray-700">
+                <li>
+                <a href="{% url 'store:index' %}" class="hover:text-blue-600 transition">Home</a>
+                </li>
+                <li>
+                <a href="{% url 'store:cart' %}" class="hover:text-blue-600 transition">Cart</a>
+                </li>
+                <li>
+                <a href="{% url 'store:wishlist' %}" class="hover:text-blue-600 transition">Wishlist</a>
+                </li>
+                <li>
+                <a href="{% url 'store:profile' %}" class="hover:text-blue-600 transition">Profile</a>
+                </li>
+                <li>
+                <a href="{% url 'accounts:register' %}" class="hover:text-blue-600 transition">Register</a>
+                </li>
+            </ul>
+            </div>
+
+
+            <!-- Contact Image -->
+            <div>
+                <a href="{% url 'store:index' %}">
+                    <img src="{% static '/assets/images/footer1.png' %}" class="w-full h-auto rounded" alt="Contact Us">
+                </a>
+            </div>
+        </div>
+
+        <!-- Sub Footer -->
+        <div class="flex flex-col sm:flex-row justify-between items-center border-t border-gray-300 pt-4">
+            <h4 class="">©<span id="year"></span>Electro Mart</h4>
+            <img src="{% static '/assets/images/payment/1.png' %}" class="h-8 mt-2 sm:mt-0" alt="Payment Methods">
+        </div>
+    </div>
+</footer>
+
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+<!-- Footer Section End -->
